@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,8 @@ name = "anuga-prep"
 version = "0.1.0"
 description = "Pre- and post-processing for ANUGA 4.x flood models from GIS files: GeoPackage or shapefile polygons and boundary tags to a triangular mesh, rasters to elevation, friction and stage, sww output to GeoTIFF."
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "Arthur Hrast Essenfelder" }]
 dependencies = ["numpy", "geopandas", "shapely>=2", "rasterio", "anuga>=4.2"]
