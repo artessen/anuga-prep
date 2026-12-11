@@ -13,9 +13,12 @@ def raster_xyz(path: str,
                fill: float | None = None) -> tuple:
     """Read a raster as ANUGA's ``raster=(x, y, Z)`` tuple.
 
-    ``x`` and ``y`` are ascending cell-centre coordinates and ``Z`` has rows
-    from south to north, as ``anuga.fit_interpolate.interpolate2d.interpolate_raster``
-    expects. NoData becomes NaN, or ``fill`` when given. Rotated rasters are refused.
+    ``x`` and ``y`` are ascending cell-centre coordinates and ``Z`` keeps the
+    north-up row order of the file (first row northernmost), because
+    ``anuga.fit_interpolate.interpolate2d.interpolate_raster`` flips the rows
+    itself (its docstring says the opposite; the code, ANUGA 3.x, does
+    ``numpy.flipud``). NoData becomes NaN, or ``fill`` when given. Rotated
+    rasters are refused.
     """
     # Reading...
     with rasterio.open(path) as src:
@@ -26,8 +29,10 @@ def raster_xyz(path: str,
     # Processing...
     x = t.c + t.a * (np.arange(z.shape[1]) + 0.5)
     y = t.f + t.e * (np.arange(z.shape[0]) + 0.5)
-    if t.e < 0:
-        y, z = y[::-1], z[::-1, :]
+    if t.e > 0:
+        z = z[::-1, :]
+    else:
+        y = y[::-1]
     if t.a < 0:
         x, z = x[::-1], z[:, ::-1]
     if fill is not None:

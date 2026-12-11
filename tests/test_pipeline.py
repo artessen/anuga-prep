@@ -97,3 +97,17 @@ def test_pipeline(case):
 def test_half_sine():
     f = ap.half_sine(peak=2.0, period=100.0, base=0.5)
     assert f(0) == 0.5 and abs(f(50) - 2.5) < 1e-12 and f(150) == 0.5
+
+
+def test_raster_xyz_orientation(tmp_path):
+    # North-up raster whose values change with row and column: ANUGA must return the
+    # value of the cell that contains each point (regression: rows were flipped twice).
+    from anuga.fit_interpolate.interpolate2d import interpolate_raster
+    z = np.arange(12, dtype="float32").reshape(3, 4)          # row 0 = north
+    p = tmp_path / "grid.tif"
+    with rasterio.open(p, "w", driver="GTiff", width=4, height=3, count=1, dtype="float32",
+                       crs=CRS, transform=from_origin(X0, Y0 + 3.0, 1.0, 1.0)) as dst:
+        dst.write(z, 1)
+    x, y, zz = ap.quantities.raster_xyz(str(p))
+    pts = np.array([[X0 + 0.5, Y0 + 2.5], [X0 + 3.5, Y0 + 0.5], [X0 + 1.5, Y0 + 1.5]])
+    np.testing.assert_allclose(interpolate_raster(x, y, zz, pts), [0.0, 11.0, 5.0])
