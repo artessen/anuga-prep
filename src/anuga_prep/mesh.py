@@ -7,7 +7,8 @@ project layers can be read unchanged:
 * polygon layer, field ``Type``: ``B`` bounding polygon (exactly one), ``I``
   interior region, ``H`` hole; field ``MaxTriArea``: maximum triangle area (m2)
   for ``B`` and ``I``.
-* line layer, field ``Type`` = ``BT`` (optional filter) and field ``Name``:
+* line layer, field ``Type`` = ``BT`` (optional filter) and the tag name in field ``Tag``
+  (the former QGIS plugin layers) or ``Name``:
   boundary tag, drawn along (snapped to) the bounding polygon.
 
 Bounding-polygon edges not covered by any tag line get ``default_tag``.
@@ -68,7 +69,7 @@ def read_mesh_layers(polygons: str,
                      tags_layer: str | None = None,
                      type_field: str = "Type",
                      area_field: str = "MaxTriArea",
-                     name_field: str = "Name",
+                     name_field: str | None = None,
                      default_tag: str = "exterior",
                      snap_tol: float = 0.5,
                      verbose: bool = False) -> MeshSpec:
@@ -102,7 +103,10 @@ def read_mesh_layers(polygons: str,
         if type_field in tl.columns:
             tl = tl[tl[type_field].astype(str).str.upper() == "BT"]
         tl = tl.explode(index_parts=False)
-        lines = list(zip(tl[name_field].astype(str), tl.geometry))
+        nf = name_field or next((c for c in ("Tag", "Name") if c in tl.columns), None)
+        if nf is None or nf not in tl.columns:
+            raise ValueError(f"Tag-name field not found in {tags}: pass name_field (columns: {list(tl.columns)}).")
+        lines = list(zip(tl[nf].astype(str), tl.geometry))
 
     # Processing... bounding polygon and tags
     ring = _split_at_tag_ends(_ring(bpoly), [g for _, g in lines], snap_tol)

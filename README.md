@@ -4,7 +4,7 @@ Pre- and post-processing for ANUGA 4.x flood models from GIS files, replacing th
 
 | Step | Function |
 |---|---|
-| Polygons (`Type` B/I/H, `MaxTriArea`) and boundary-tag lines (`Name`) from GeoPackage or shapefile → mesh specification | `read_mesh_layers()` |
+| Polygons (`Type` B/I/H, `MaxTriArea`) and boundary-tag lines (`Tag` or `Name`) from GeoPackage or shapefile → mesh specification | `read_mesh_layers()` |
 | Mesh specification → ANUGA domain (and optionally `domain.tsh`) | `build_domain()` |
 | DEM or any continuous raster → elevation, stage (bilinear, NoData checked) | `set_quantity_from_raster()` |
 | Land-cover raster plus a Manning lookup → friction | `set_friction_from_landcover()` |
