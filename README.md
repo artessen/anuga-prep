@@ -41,6 +41,10 @@ For parallel runs, build the domain and set quantities on rank 0, then `domain =
 
 Python ≥ 3.10, ANUGA ≥ 4.2, geopandas, shapely ≥ 2, rasterio. `pytest tests` runs an end-to-end synthetic coastal surge case (about 10 s). ANUGA's mesh generator wraps Shewchuk's Triangle, which its authors describe as free for non-commercial use only.
 
+## Acknowledgements
+
+The development of `anuga-prep` was assisted by Claude (Anthropic), see [`ACKNOWLEDGEMENTS.md`](ACKNOWLEDGEMENTS.md).
+
 ## Licence
 
 Apache License 2.0 (see `LICENSE`), the same licence as ANUGA. Copyright 2026 Arthur Hrast Essenfelder.
